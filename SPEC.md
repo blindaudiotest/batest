@@ -1,7 +1,7 @@
 # Blind Audio Test File Format Specification (`.batest`)
 
-**Version:** 2.10
-**Status:** Stable — non-breaking, additive revision of v2.9
+**Version:** 2.11
+**Status:** Stable — non-breaking, additive revision of v2.10
 
 This document is the authoritative specification of the `.batest` file
 format, an open, ZIP-based container format for storing reproducible
@@ -11,14 +11,14 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this
 document are to be interpreted as described in RFC 2119.
 
-> **v1.0 users:** This document describes v2.10, a non-breaking revision
-> of v2.0/v2.1/v2.2/v2.3/v2.4/v2.5/v2.6/v2.7/v2.8/v2.9 (`formatVersion` remains `2`; see
+> **v1.0 users:** This document describes v2.11, a non-breaking revision
+> of v2.0/v2.1/v2.2/v2.3/v2.4/v2.5/v2.6/v2.7/v2.8/v2.9/v2.10 (`formatVersion` remains `2`; see
 > [Top-Level Fields](#top-level-fields), [testTypeConfig](#testtypeconfig),
 > [swappedSetup](#swappedsetup), [trackOption](#trackoption),
 > [originalTrack](#originaltrack), and
 > [Track Object Schema](#track-object-schema) for what's new/clarified).
 > Files produced by a v2.0, v2.1, v2.2, v2.3, v2.4, v2.5, v2.6, v2.7,
-> v2.8, or v2.9 implementation remain fully valid under v2.10. The v1.0
+> v2.8, v2.9, or v2.10 implementation remain fully valid under v2.11. The v1.0
 > specification (single-test `test.json` structure)
 > remains available in this repository's git history via the `v1.0`
 > tag/release. See [Migration from v1](#migration-from-v1) for a
@@ -461,6 +461,7 @@ level. Each field's valid levels are:
 | `recording` | ❌                  | ✅           | ✅             |
 | `assets`    | ✅                  | ✅           | ❌             |
 | `itemIndex`, `distanceMm`, `highPass`, `polarPattern` | ❌ | ❌ | ✅ (track only, no override) |
+| `stereoTechnique` | ❌ | ✅ (inside `originalTrack` only, no override) | ✅ (no override) |
 | `originalTrack` | ❌ | ✅ (test only, no override) | ❌ |
 
 `originalTrack` (new in v2.9) exists **only** on test objects. It is
@@ -476,6 +477,14 @@ override or merge rule, there is no test-level default for them, and a
 track that omits one of them simply has no value for it — it never
 inherits a value from its test object. See
 [Track Object Schema](#track-object-schema).
+
+`stereoTechnique` (new in v2.11) follows the same rules on track
+objects (including `swappedSetup.tracks[]`). In addition, it is
+allowed inside `originalTrack`, where it is the only recording
+metadata field. The value on `originalTrack` describes the original
+only: it is not a test-level default for the compared tracks, and the
+original never inherits a value from them. See
+[originalTrack](#originaltrack).
 
 All occurrences are OPTIONAL and, per the
 [Schema Hygiene Convention](#schema-hygiene-convention), the key is
@@ -628,6 +637,20 @@ The audio fields have the same meaning as on a regular track object
   key is omitted entirely when no note was set (never `null` or `""`).
   It is descriptive only and has no effect on playback, switching, or
   blending. *(New in v2.10.)*
+- `stereoTechnique` — OPTIONAL. The stereo microphone technique used
+  to record the original, with the same values and rules as
+  `tracks[].stereoTechnique` (see
+  [Track Object Schema](#track-object-schema)). This includes the
+  mono rules: writers MUST NOT write it when the original's audio is
+  mono, and readers SHOULD ignore it there rather than reject the
+  file. It also includes the storage and playback rule: the field
+  describes only the microphone technique, this specification does not
+  define whether a `"m-s"` original is stored as Mid/Side or already
+  decoded to Left/Right, and it says nothing about how a `"binaural"`
+  original should be reproduced. The key is omitted entirely when not specified. It is
+  the **only** recording metadata field allowed on `originalTrack`.
+  It is descriptive only and has no effect on playback, switching, or
+  blending. *(New in v2.11.)*
 
 `originalTrack` is **not** a track object. It MUST NOT carry
 `trackId`, `manufacturer`, `model`, `manufacturerOther`, `modelOther`,
@@ -908,6 +931,59 @@ and multitrack Ranking tests alike.
   of `"cardioid"`, `"omni"`, `"figure-8"`, `"supercardioid"`,
   `"hypercardioid"`, `"wide-cardioid"`. Omitted entirely when not
   specified. *(New in v2.7; `"wide-cardioid"` added in v2.8.)*
+- `stereoTechnique` — the OPTIONAL stereo microphone technique used to
+  record this track. One of the following values, grouped by principle
+  (the grouping is descriptive only and not part of the data):
+
+  *Coincident (intensity stereo):*
+  - `"x-y"` — coincident pair (X/Y) of two directional capsules;
+  - `"blumlein"` — Blumlein pair (two crossed figure-8 capsules at
+    90°);
+  - `"m-s"` — Mid/Side.
+
+  *Near-coincident and mixed (equivalence stereo):*
+  - `"ortf"` — ORTF pair (cardioids, 17 cm, 110°);
+  - `"ebu"` — EBU pair (cardioids, 17.5 cm, 100°);
+  - `"din"` — DIN pair (cardioids, 20 cm, 90°);
+  - `"nos"` — NOS pair (cardioids, 30 cm, 90°);
+  - `"faulkner"` — Faulkner array (two parallel figure-8 capsules
+    facing the source, about 20 cm apart);
+  - `"jecklin"` — Jecklin disc / OSS (two omnis separated by a
+    baffle disc).
+
+  *Spaced (time-of-arrival stereo):*
+  - `"a-b"` — spaced pair (A/B);
+  - `"decca-tree"` — Decca Tree (three microphones in a T-shaped
+    array). The value describes the microphone technique of a
+    recording that has been mixed down to two channels; the mono rule
+    below applies unchanged, since this format only distinguishes
+    mono and stereo audio.
+
+  *Other:*
+  - `"binaural"` — binaural recording with a dummy head or in-ear
+    microphones.
+
+  The angles and distances given above are the usual textbook setups,
+  for orientation only.
+
+  Omitted entirely when not specified. An absent key means "not
+  specified"; it does not mean "no stereo technique". The field is
+  defined only for two-channel (stereo) audio:
+  - Writers MUST NOT write `stereoTechnique` on a track whose audio
+    file is mono (one channel).
+  - Readers SHOULD ignore `stereoTechnique` on a track whose audio
+    turns out to be mono, and SHOULD NOT reject the file because of
+    it. The channel count is only known after decoding the audio file,
+    so the JSON Schema cannot check this rule.
+
+  The field describes only the microphone technique used for the
+  recording, not how the audio is stored or played back, and it has
+  no effect on playback. In particular, this specification does not
+  define whether a `"m-s"` track is stored as Mid/Side or already
+  decoded to Left/Right, and it says nothing about how a `"binaural"`
+  track should be reproduced (e.g. on headphones). The same field, with the
+  same values and rules, is also allowed on `originalTrack` (see
+  [originalTrack](#originaltrack)). *(New in v2.11.)*
 - `originalFormat` — the format of the file as originally uploaded.
   REQUIRED.
 - `storedFormat` — the format actually present in `required/` inside
@@ -1024,6 +1100,26 @@ from the test object.
 > `"wide-cardioid"` does not validate against the v2.7 JSON Schema,
 > whose `polarPattern` enum is closed, so implementations built against
 > v2.7 may report it as an unknown value.
+
+> **v2.11 change:** each track object and `originalTrack` gained a new
+> OPTIONAL field, `stereoTechnique`, naming the stereo microphone
+> technique of two-channel audio, with twelve values (`"x-y"`,
+> `"blumlein"`, `"m-s"`, `"ortf"`, `"ebu"`, `"din"`, `"nos"`,
+> `"faulkner"`, `"jecklin"`, `"a-b"`, `"decca-tree"`, `"binaural"`).
+> It describes the microphone technique only and has no effect on
+> playback. On track objects (including
+> `swappedSetup.tracks[]`) it behaves like `distanceMm`, `highPass`,
+> and `polarPattern`: outside `recording`, with no override or merge
+> rule. On `originalTrack` it is the only recording metadata field
+> allowed; `distanceMm`, `highPass`, and `polarPattern` stay forbidden
+> there. It is not a `trackOption` value. In both places, writers MUST
+> NOT write it for mono audio, and readers SHOULD ignore it there.
+> This is a non-breaking, additive change — `formatVersion` stays `2`.
+> Files written by a v2.0–v2.10 implementation (which never write this
+> field) remain fully valid under v2.11; implementations MUST treat an
+> absent field as "not specified". A file that uses `stereoTechnique`
+> does not validate against the v2.10 JSON Schema, whose track object
+> and `originalTrack` do not allow additional properties.
 
 ### Format Conversion Rule
 
@@ -1503,10 +1599,12 @@ each test object's `title` (new in v2.1), each test object's
 (`testTypeConfig.abx-then-ab`, new in v2.4), `swappedSetup` (each test
 object, new in v2.5), `trackOption` (each test object, new in v2.7),
 `originalTrack` (each test object, new in v2.9) and its
-`integratedLufs` sub-field and `notes` sub-field (new in v2.10), and,
+`integratedLufs` sub-field, `notes` sub-field (new in v2.10), and
+`stereoTechnique` sub-field (new in v2.11), and,
 on each track object, `manufacturer`, `model`,
 `manufacturerOther`, `modelOther`, `notes`, `integratedLufs`, and
-`itemIndex`, `distanceMm`, `highPass`, `polarPattern` (new in v2.7).
+`itemIndex`, `distanceMm`, `highPass`, `polarPattern` (new in v2.7),
+and `stereoTechnique` (new in v2.11).
 
 `highPass` needs particular care. `{ "enabled": false }` is a
 meaningful value ("explicitly off"), not an empty object, and MUST be

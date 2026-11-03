@@ -1,0 +1,14 @@
+{
+  "formatVersion": 2,
+  "createdWith": "Blind Audio Test 1.0.0",
+  "createdAt": "2026-11-03T12:00:00Z",
+  "title": "Stereo pairs on piano",
+  "comparisonCategory": "microphones",
+  "models": [
+    { "manufacturer": "Neumann", "model": "KM 184" },
+    { "manufacturer": "Schoeps", "model": "MK 4" },
+    { "manufacturer": "Rode", "model": "NT4" },
+    { "manufacturer": "Royer", "model": "R-121" },
+    { "manufacturer": "Schoeps", "model": "MK 2" }
+  ]
+}

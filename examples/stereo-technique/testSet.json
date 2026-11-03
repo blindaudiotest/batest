@@ -1,0 +1,164 @@
+{
+  "testSetId": "019a4a10-5c00-7b21-8e3f-6d2a9c4b7e15",
+  "creatorUuid": null,
+  "title": "Stereo pairs on piano",
+  "description": "Stereo recordings of the same piano piece. Test 1 is an A/B of two ORTF pairs, with a second pass where the two pairs swap positions; test 2 ranks four stereo recordings made with different stereo techniques.",
+  "comparisonCategory": "microphones",
+  "test": [
+    {
+      "testId": 0,
+      "testType": "ab",
+      "title": "ORTF pairs",
+      "soundSource": "piano",
+      "tracks": [
+        {
+          "trackId": 0,
+          "filename": "track1.flac",
+          "originalFilename": "KM184_ORTF_pos1.wav",
+          "manufacturer": "Neumann",
+          "model": "KM 184",
+          "label": null,
+          "polarPattern": "cardioid",
+          "stereoTechnique": "ortf",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0
+        },
+        {
+          "trackId": 1,
+          "filename": "track2.flac",
+          "originalFilename": "MK4_ORTF_pos2.wav",
+          "manufacturer": "Schoeps",
+          "model": "MK 4",
+          "label": null,
+          "polarPattern": "cardioid",
+          "stereoTechnique": "ortf",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0
+        }
+      ],
+      "swappedSetup": {
+        "tracks": [
+          {
+            "trackId": 0,
+            "filename": "track1b.flac",
+            "originalFilename": "KM184_ORTF_pos2.wav",
+            "manufacturer": "Neumann",
+            "model": "KM 184",
+            "label": null,
+            "polarPattern": "cardioid",
+            "stereoTechnique": "ortf",
+            "originalFormat": "wav",
+            "storedFormat": "flac",
+            "originalSampleRate": 48000,
+            "originalBitDepth": 24,
+            "durationSeconds": 40.0
+          },
+          {
+            "trackId": 1,
+            "filename": "track2b.flac",
+            "originalFilename": "MK4_ORTF_pos1.wav",
+            "manufacturer": "Schoeps",
+            "model": "MK 4",
+            "label": null,
+            "polarPattern": "cardioid",
+            "stereoTechnique": "ortf",
+            "originalFormat": "wav",
+            "storedFormat": "flac",
+            "originalSampleRate": 48000,
+            "originalBitDepth": 24,
+            "durationSeconds": 40.0
+          }
+        ]
+      },
+      "backingTrack": null,
+      "testTypeConfig": {
+        "ab": { "testRounds": 2 }
+      }
+    },
+    {
+      "testId": 1,
+      "testType": "ranking",
+      "title": "Stereo techniques",
+      "soundSource": "piano",
+      "tracks": [
+        {
+          "trackId": 0,
+          "filename": "track3.flac",
+          "originalFilename": "KM184_ORTF.wav",
+          "manufacturer": "Neumann",
+          "model": "KM 184",
+          "label": null,
+          "stereoTechnique": "ortf",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0,
+          "integratedLufs": -22.3
+        },
+        {
+          "trackId": 1,
+          "filename": "track4.flac",
+          "originalFilename": "NT4_XY.wav",
+          "manufacturer": "Rode",
+          "model": "NT4",
+          "label": null,
+          "stereoTechnique": "x-y",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0,
+          "integratedLufs": -21.8
+        },
+        {
+          "trackId": 2,
+          "filename": "track5.flac",
+          "originalFilename": "R121_Blumlein.wav",
+          "manufacturer": "Royer",
+          "model": "R-121",
+          "label": null,
+          "polarPattern": "figure-8",
+          "stereoTechnique": "blumlein",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0,
+          "integratedLufs": -24.0
+        },
+        {
+          "trackId": 3,
+          "filename": "track6.flac",
+          "originalFilename": "MK2_Jecklin.wav",
+          "manufacturer": "Schoeps",
+          "model": "MK 2",
+          "label": null,
+          "polarPattern": "omni",
+          "stereoTechnique": "jecklin",
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 40.0,
+          "integratedLufs": -23.1
+        }
+      ],
+      "backingTrack": null,
+      "loudnessMatching": {
+        "mode": "integrated-lufs",
+        "reference": "loudest",
+        "version": 1
+      },
+      "testTypeConfig": {
+        "ranking": { "testRounds": 3 }
+      }
+    }
+  ]
+}

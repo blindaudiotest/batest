@@ -495,6 +495,7 @@
           "enum": ["cardioid", "omni", "figure-8", "supercardioid", "hypercardioid", "wide-cardioid"],
           "description": "OPTIONAL polar pattern used for this track. Omitted entirely when not specified. Track only, no override. New in v2.7; \"wide-cardioid\" added in v2.8."
         },
+        "stereoTechnique": { "$ref": "#/$defs/stereoTechnique" },
         "originalFormat": {
           "type": "string",
           "$comment": "TODO: exact string tokens for aac/m4a/ogg-vorbis are not given as examples in the source spec. Confirmed values: 'wav', 'aiff', 'mp3', 'flac'."
@@ -522,7 +523,7 @@
     },
     "originalTrack": {
       "type": "object",
-      "description": "OPTIONAL, test-object level only (sibling of backingTrack). The unprocessed source signal of this test, intended for comparisons of signal processing: listeners can switch between it and the processed (compared) track, or blend between the two. Applies to every compared track of the test (tracks[] and swappedSetup.tracks[]). Independent of the compared tracks: its durationSeconds does not take part in trackLengthMode or in determining whether the compared tracks differ in length. Not a track object: no trackId, manufacturer, model, itemIndex, label, content, recording, or other recording fields. Several test objects MAY reference the same file in required/. Omitted entirely when unused (never null). See SPEC.md 'originalTrack'. New in v2.9; optional notes added in v2.10.",
+      "description": "OPTIONAL, test-object level only (sibling of backingTrack). The unprocessed source signal of this test, intended for comparisons of signal processing: listeners can switch between it and the processed (compared) track, or blend between the two. Applies to every compared track of the test (tracks[] and swappedSetup.tracks[]). Independent of the compared tracks: its durationSeconds does not take part in trackLengthMode or in determining whether the compared tracks differ in length. Not a track object: no trackId, manufacturer, model, itemIndex, label, content, recording, or other recording fields. Several test objects MAY reference the same file in required/. Omitted entirely when unused (never null). See SPEC.md 'originalTrack'. New in v2.9; optional notes added in v2.10; optional stereoTechnique added in v2.11 (the only recording metadata field allowed here; distanceMm, highPass, polarPattern stay forbidden).",
       "additionalProperties": false,
       "required": [
         "filename",
@@ -571,6 +572,7 @@
           "type": "string",
           "description": "Optional free-text note about the original. Same convention as tracks[].notes: omitted entirely when unset. Descriptive only, no effect on playback. New in v2.10."
         },
+        "stereoTechnique": { "$ref": "#/$defs/stereoTechnique" },
         "mode": {
           "type": "string",
           "enum": ["switch", "blend"],
@@ -599,6 +601,11 @@
           "then": { "not": { "required": ["defaultBlendPercent"] } }
         }
       ]
+    },
+    "stereoTechnique": {
+      "type": "string",
+      "enum": ["x-y", "blumlein", "m-s", "ortf", "ebu", "din", "nos", "faulkner", "jecklin", "a-b", "decca-tree", "binaural"],
+      "description": "OPTIONAL stereo microphone technique used to record this audio. Used on track objects (tracks[] and swappedSetup.tracks[]) and on originalTrack. Omitted entirely when not specified (absent = not specified). Defined only for two-channel (stereo) audio: writers MUST NOT write it for mono audio; readers SHOULD ignore it (not reject) for mono audio. Channel count is not checkable by this schema. Describes the miking technique only and has no effect on playback: it does not say whether 'm-s' audio is stored as M/S or decoded to L/R, nor how 'binaural' audio should be reproduced. 'decca-tree' describes a three-microphone recording mixed down to two channels. Not a trackOption value. No override. New in v2.11."
     },
     "highPass": {
       "description": "OPTIONAL high-pass filter applied in the recording chain of this track. Three states: key omitted (or legacy null) = not specified; {\"enabled\": false} = explicitly off; {\"enabled\": true, \"frequencyHz\": <int>} = on. {\"enabled\": false} is a meaningful value, not an empty object, and MUST NOT be omitted. Track only, no override. New in v2.7.",

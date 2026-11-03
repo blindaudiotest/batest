@@ -16,8 +16,18 @@ Unpacked examples (JSON documents only, without audio files):
   (`reference: "original"`). Test 2 is a Rating test with
   `mode: "switch"` that references the same original file. Test 1's
   original carries a `notes` value (new in v2.10); test 2's original
-  has no note and omits the key. Its audio files are not included, so
-  it cannot be played.
+  has no note and omits the key. The dry recording is an ORTF drum
+  overhead pair: both originals carry `stereoTechnique: "ortf"` (new
+  in v2.11), as do test 1's compared tracks; test 2's tracks omit the
+  key, since they do not inherit it from the original. Its audio files
+  are not included, so it cannot be played.
+- [`stereo-technique/`](stereo-technique/): a test set of stereo
+  piano recordings using `stereoTechnique` (new in v2.11). Test 1 is
+  an A/B test of two ORTF pairs (`"ortf"`) with a `swappedSetup` in
+  which the pairs swap positions; the swapped tracks carry the field
+  too. Test 2 ranks four recordings made with `"ortf"`, `"x-y"`,
+  `"blumlein"`, and `"jecklin"`. Its audio files are not included, so it cannot be
+  played.
 
 Example files will be added here to demonstrate the format in
 practice — one or more `.batest` archives covering the different test

@@ -11,6 +11,56 @@ breaking changes to existing fields or structures increment the major
 version; additive, backward-compatible changes can go into a minor
 version.
 
+## [2.11] - Unreleased
+
+### Added
+
+- Added an OPTIONAL `stereoTechnique` field to the track object
+  (`testSet.json`, `test[].tracks[]` and `swappedSetup.tracks[]`) and
+  to `originalTrack` (`test[].originalTrack`), in both SPEC.md and
+  `schema/testSet.schema.json`. It names the stereo microphone
+  technique used to record the track. It has twelve values, ordered by
+  principle: coincident `"x-y"`, `"blumlein"`, `"m-s"`; near-coincident
+  and mixed `"ortf"`, `"ebu"`, `"din"`, `"nos"`, `"faulkner"`,
+  `"jecklin"`; spaced `"a-b"`, `"decca-tree"`; other `"binaural"`.
+  `"decca-tree"` describes a three-microphone recording mixed down to
+  two channels. The values follow
+  the existing convention (lowercase, hyphen between the parts of a
+  multi-part term, as in `polarPattern`). The key is omitted entirely
+  when not specified.
+  - On track objects, like `distanceMm`, `highPass`, and
+    `polarPattern`, it is outside `recording` and has no override or
+    merge rule.
+  - On `originalTrack` it is the only recording metadata field allowed;
+    `distanceMm`, `highPass`, and `polarPattern` stay forbidden there.
+    The value on the original describes the original only and is not
+    inherited by, or from, the compared tracks. In the schema, both
+    places share one definition (`$defs/stereoTechnique`).
+  - It is defined only for two-channel (stereo) audio, on tracks and on
+    the original alike. Writers MUST NOT
+    write it for mono audio. Readers SHOULD ignore it for mono audio
+    rather than reject the file, because the channel count is only
+    known after decoding and the JSON Schema cannot check it.
+  - It describes only the microphone technique and has no effect on
+    playback. The specification does not define whether an `"m-s"`
+    track is stored as Mid/Side or already decoded to Left/Right, nor
+    how a `"binaural"` track should be reproduced.
+  - It is not a `trackOption` value.
+- Added the example `examples/stereo-technique/` (`manifest.json` and
+  `testSet.json` only, no audio): an A/B test of two ORTF pairs with
+  `swappedSetup`, a Ranking test of three stereo recordings
+  (`"ortf"`, `"x-y"`, `"blumlein"`, `"jecklin"`).
+- `examples/original-track/`: the dry recording is now an ORTF drum
+  overhead pair. Both originals carry `stereoTechnique: "ortf"`, as do
+  the compared tracks of the A/B test. The Rating test's tracks omit the
+  key, which shows that tracks do not inherit the value from the
+  original.
+- This is a non-breaking, additive change. `formatVersion` remains `2`,
+  and files written by any v2.0–v2.10 implementation remain fully valid
+  under v2.11. A file that uses `stereoTechnique` does not validate
+  against the v2.10 schema, whose track object and `originalTrack` do
+  not allow additional properties.
+
 ## [2.10] - 2026-10-09
 
 ### Added
