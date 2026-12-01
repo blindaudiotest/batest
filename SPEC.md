@@ -15,8 +15,9 @@ document are to be interpreted as described in RFC 2119.
 > of v2.0/v2.1/v2.2/v2.3/v2.4/v2.5/v2.6/v2.7/v2.8/v2.9/v2.10 (`formatVersion` remains `2`; see
 > [Top-Level Fields](#top-level-fields), [testTypeConfig](#testtypeconfig),
 > [swappedSetup](#swappedsetup), [trackOption](#trackoption),
-> [originalTrack](#originaltrack), and
-> [Track Object Schema](#track-object-schema) for what's new/clarified).
+> [originalTrack](#originaltrack),
+> [compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings),
+> and [Track Object Schema](#track-object-schema) for what's new/clarified).
 > Files produced by a v2.0, v2.1, v2.2, v2.3, v2.4, v2.5, v2.6, v2.7,
 > v2.8, v2.9, or v2.10 implementation remain fully valid under v2.11. The v1.0
 > specification (single-test `test.json` structure)
@@ -44,6 +45,7 @@ document are to be interpreted as described in RFC 2119.
    10. [testTypeConfig](#testtypeconfig)
    11. [swappedSetup](#swappedsetup)
    12. [trackOption](#trackoption)
+   13. [compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings)
 7. [Assets](#assets)
 8. [Resources](#resources)
 9. [Test Results](#test-results)
@@ -259,6 +261,12 @@ set.
   definable before this field existed, so omitting the key preserves
   that existing behavior for files that predate it. *(New in v2.3 —
   see the note below.)*
+- `compressorControls` — OPTIONAL, test-set-wide configuration of the
+  compressor/limiter controls (attack, release, ratio) that the tracks'
+  `compressorSettings` refer to. The key is omitted entirely when no
+  control is variable. See
+  [compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings).
+  *(New in v2.11.)*
 - `resources` — see [Resources](#resources).
 
 `recording` is **not** a valid field at the `testSet.json` root level
@@ -378,9 +386,11 @@ entirely when empty, per the
 - `swappedSetup` — OPTIONAL. See [swappedSetup](#swappedsetup). Only
   valid when `testType` is `"ab"` or `"abx-then-ab"`.
 - `trackOption` — OPTIONAL. Names which track-level metadata category
-  (`"distance"`, `"highPass"`, or `"polarPattern"`) varies between this
-  test's tracks. The key is omitted entirely when no track option
-  applies. See [trackOption](#trackoption). *(New in v2.7.)*
+  (`"distance"`, `"highPass"`, `"polarPattern"`, or
+  `"compressorSettings"`) varies between this test's tracks. The key is
+  omitted entirely when no track option applies. See
+  [trackOption](#trackoption). *(New in v2.7; `"compressorSettings"`
+  added in v2.11.)*
 - `testTypeConfig` — see [testTypeConfig](#testtypeconfig). REQUIRED.
 
 > **v2.1 change:** each test object gained a new OPTIONAL `title`
@@ -463,6 +473,8 @@ level. Each field's valid levels are:
 | `itemIndex`, `distanceMm`, `highPass`, `polarPattern` | ❌ | ❌ | ✅ (track only, no override) |
 | `stereoTechnique` | ❌ | ✅ (inside `originalTrack` only, no override) | ✅ (no override) |
 | `originalTrack` | ❌ | ✅ (test only, no override) | ❌ |
+| `compressorControls` | ✅ (root only, no override) | ❌ | ❌ |
+| `compressorSettings` | ❌ | ❌ (not on `originalTrack`) | ✅ (track only, no override) |
 
 `originalTrack` (new in v2.9) exists **only** on test objects. It is
 not a track object and has no `content` or `recording` of its own; it
@@ -485,6 +497,14 @@ metadata field. The value on `originalTrack` describes the original
 only: it is not a test-level default for the compared tracks, and the
 original never inherits a value from them. See
 [originalTrack](#originaltrack).
+
+`compressorSettings` (new in v2.11) follows the same rules as
+`distanceMm` on track objects (including `swappedSetup.tracks[]`). It
+is not allowed on `originalTrack`. Its counterpart
+`compressorControls` exists **only** at the `testSet.json` root. It is
+not a default for the tracks' values: it defines which controls exist
+and which values are valid for them. See
+[compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings).
 
 All occurrences are OPTIONAL and, per the
 [Schema Hygiene Convention](#schema-hygiene-convention), the key is
@@ -655,7 +675,9 @@ The audio fields have the same meaning as on a regular track object
 `originalTrack` is **not** a track object. It MUST NOT carry
 `trackId`, `manufacturer`, `model`, `manufacturerOther`, `modelOther`,
 `itemIndex`, `label`, `content`, `recording`, `distanceMm`,
-`highPass`, or `polarPattern`. It does not contribute to
+`highPass`, `polarPattern`, or `compressorSettings` (the original is
+the unprocessed signal, so it has no compressor settings). It does not
+contribute to
 `manifest.json`'s `models` array; `manifest.json` is unchanged by this
 field.
 
@@ -984,6 +1006,13 @@ and multitrack Ranking tests alike.
   track should be reproduced (e.g. on headphones). The same field, with the
   same values and rules, is also allowed on `originalTrack` (see
   [originalTrack](#originaltrack)). *(New in v2.11.)*
+- `compressorSettings` — the OPTIONAL compressor/limiter settings
+  used for this track: an object with `attack`, `release`, `ratio`, and
+  `gainReduction`, interpreted against the test set's
+  `compressorControls`. Omitted entirely when no compressor settings
+  were recorded for this track. Not allowed on `originalTrack`. See
+  [compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings)
+  for the values and rules. *(New in v2.11.)*
 - `originalFormat` — the format of the file as originally uploaded.
   REQUIRED.
 - `storedFormat` — the format actually present in `required/` inside
@@ -1426,6 +1455,7 @@ object.
 | `"distance"`     | `distanceMm`                    |
 | `"highPass"`     | `highPass`                      |
 | `"polarPattern"` | `polarPattern`                  |
+| `"compressorSettings"` | `compressorSettings` (the whole object) *(new in v2.11)* |
 
 The key is omitted entirely when no track option applies. When it is
 present, the following rules apply to each track slot:
@@ -1438,8 +1468,13 @@ present, the following rules apply to each track slot:
   same item in the same test must differ in the selected variant.
   Values are compared structurally. For `highPass`,
   `{ "enabled": false }` and `{ "enabled": true, "frequencyHz": 80 }`
-  are distinct values, as are two different `frequencyHz` values. The
-  same rule applies independently within `swappedSetup.tracks[]`.
+  are distinct values, as are two different `frequencyHz` values. For
+  `compressorSettings`, the whole object is the value: two tracks
+  differ when at least one of `attack`, `release`, `ratio`, and
+  `gainReduction` differs. Any structurally different value counts,
+  including `"unspecified"` or `"notApplicable"` against a concrete
+  value. Two tracks whose keys are all equal are duplicates and invalid.
+  The same rule applies independently within `swappedSetup.tracks[]`.
 - For `swappedSetup`, the coupling rule in
   [swappedSetup](#swappedsetup) applies.
 - There is **no** rectangular-grid requirement. Different items may
@@ -1456,6 +1491,185 @@ presented to the listener is implementation-defined, as with
 the data shape and the rules above. Apart from the "field is present"
 rule, these rules are normative prose only and are not mechanically
 validated by the JSON Schema.
+
+### compressorControls and compressorSettings
+
+*(New in v2.11.)* These two fields describe the settings of a
+compressor or limiter for each track. They work together:
+
+- `compressorControls`, at the `testSet.json` root, configures the
+  controls once for the whole test set. It says which controls are
+  variable and which values they can take.
+- `compressorSettings`, on each track object (including
+  `swappedSetup.tracks[]`), records the setting used for that track.
+
+`compressorSettings` can be used as a [trackOption](#trackoption)
+(`"compressorSettings"`), so that one test compares several settings of
+the same item. The whole settings object is the variant.
+
+The format does not tie these fields to a `comparisonCategory`.
+*Non-normative note:* they are intended for compressor/limiter
+comparisons. The reference application offers them for
+`comparisonCategory: "effects"` with `comparisonSubcategory:
+"compressors_limiters"`, in place of the microphone fields
+(`distanceMm`, `highPass`, `polarPattern`). The format still allows
+both kinds of fields on the same tracks.
+
+```json
+"compressorControls": {
+  "attack":  { "steps": 3, "direction": "slow-to-fast" },
+  "release": { "steps": 7, "direction": "slow-to-fast" },
+  "ratio":   { "from": 4, "to": 20, "step": 4, "specialLabel": "All-In" }
+}
+```
+
+```json
+"compressorSettings": {
+  "attack": 3,
+  "release": 5,
+  "ratio": 4,
+  "gainReduction": "3-6"
+}
+```
+
+With the configuration above, this track uses attack "Fast", release
+position 5 of 7, ratio 4:1, and 3–6 dB of gain reduction.
+
+#### compressorControls (testSet.json root)
+
+An object with up to three OPTIONAL sub-keys: `attack`, `release`, and
+`ratio`. A sub-key is present exactly when that control is variable in
+this test set. A control that is not variable is omitted. When no
+control is variable, `compressorControls` is omitted entirely; it is
+never written as `null` or `{}`. Gain reduction has no configuration
+(see below).
+
+`attack` and `release` each have this shape:
+
+- `steps` — the number of positions of the control, including both end
+  points. REQUIRED. One of `2`, `3`, `5`, `7`, `9`.
+- `direction` — the turning direction of the control. REQUIRED. One of:
+  - `"slow-to-fast"` — position `1` is Slow, position `steps` is Fast;
+  - `"fast-to-slow"` — position `1` is Fast, position `steps` is Slow.
+
+  Positions are always counted from `1` in the turning direction of the
+  control, so the stored number matches the position on the device.
+  For example, with `steps: 5` and `"fast-to-slow"`, position `1` is
+  Fast and position `5` is Slow. Implementations SHOULD display the
+  first and last position as "Slow" or "Fast" according to
+  `direction`, and the positions in between by their number.
+
+`ratio` has this shape:
+
+- `from`, `to` — the lowest and highest ratio on the grid. A value `x`
+  means `x:1`. REQUIRED. Numbers `>= 1`.
+- `step` — the distance between two grid values. REQUIRED. A number
+  `>= 0.1`.
+- `specialLabel` — OPTIONAL display name of one special value beyond
+  the grid (e.g. `"All-In"` or `"∞"`). Omitted entirely when there is
+  no special value.
+
+The grid is `from`, `from + step`, `from + 2·step`, … up to and
+including `to`. For example, `from: 4, to: 20, step: 4` gives 4:1,
+8:1, 12:1, 16:1, 20:1; with `specialLabel: "All-In"` the list is
+followed by All-In. The following rules apply:
+
+- `from`, `to`, and `step` MUST have at most one decimal place.
+- `to` MUST be greater than or equal to `from`.
+- `to` MUST lie on the grid: `to − from` MUST be an integer multiple of
+  `step`. If it is not, the file is invalid.
+- The grid MUST have at most 20 values, not counting the special value.
+- Implementations MUST list the special value after all grid values.
+
+Implementations SHOULD check these rules on integer tenths
+(`round(x · 10)`) rather than on floating-point values, because
+decimal fractions such as `0.1` or `4.3` have no exact binary
+representation. For the same reason, the JSON Schema does not use
+`multipleOf: 0.1`, which would reject valid values such as `4.3`. The
+rules in this list are normative prose only.
+
+#### compressorSettings (track object)
+
+An object with up to four keys. It is omitted entirely when no
+compressor settings were recorded for the track. It MUST NOT appear on
+`originalTrack`.
+
+- `attack`, `release` — present exactly when the matching sub-key of
+  `compressorControls` is present (see below). The value is one of:
+  - an integer position from `1` to the configured `steps`, counted as
+    described above;
+  - `"unspecified"` — the device has this control, but its position is
+    not known;
+  - `"notApplicable"` — the device used for this track has no such
+    control (e.g. an LA-2A, which has no attack control, in a test set
+    where attack is variable).
+- `ratio` — present exactly when `compressorControls.ratio` is present.
+  The value is one of:
+  - a number `x` meaning `x:1`, which MUST be one of the grid values of
+    `compressorControls.ratio`;
+  - `"special"` — the special value named by
+    `compressorControls.ratio.specialLabel`. Only allowed when
+    `specialLabel` is set;
+  - `"unspecified"` or `"notApplicable"`, with the same meaning as
+    above.
+- `gainReduction` — REQUIRED whenever `compressorSettings` is present.
+  The gain reduction range in dB. One of `"1-3"`, `"3-6"`, `"6-9"`,
+  `"9-12"`, `"12+"`, `"unspecified"`, `"notApplicable"`. The ranges
+  share their boundaries on purpose: they are a coarse classification,
+  not exact measurements, so a value at a boundary (e.g. 3 dB) may be
+  described by either neighbouring range. There is no range below
+  1 dB. `"notApplicable"` exists for consistency with the other keys,
+  e.g. for a track where the device was bypassed.
+
+The three non-value states have different meanings and MUST NOT be
+confused:
+
+| State | Meaning |
+|-------|---------|
+| key omitted | The control is not variable in this test set (its sub-key is absent from `compressorControls`). Not used for `gainReduction`. |
+| `"notApplicable"` | The device used for this track does not have this control. |
+| `"unspecified"` | The device has this control, but the setting is not known. |
+
+When the whole `compressorSettings` object is omitted, nothing is known
+about the track's compressor settings.
+
+The following rules apply:
+
+- **Key presence.** For each of `attack`, `release`, and `ratio`, the
+  key MUST be present in every `compressorSettings` object of the test
+  set exactly when the matching sub-key is present in
+  `compressorControls`. Without `compressorControls`, a
+  `compressorSettings` object can only carry `gainReduction`.
+- **Value range.** A position MUST NOT exceed the configured `steps`. A
+  ratio number MUST lie on the configured grid.
+- **No inheritance.** `compressorControls` is not a default for the
+  tracks, and a track never inherits a value from another track.
+- **Variants.** With `trackOption: "compressorSettings"`, the
+  [trackOption](#trackoption) rules apply: every track carries
+  `compressorSettings`, and tracks of the same item in the same test
+  differ in at least one key. If the test object also has a
+  `swappedSetup`, `swappedSetup.tracks[i]` MUST then carry the same
+  `compressorSettings` as `tracks[i]`, compared structurally (see
+  [swappedSetup](#swappedsetup)).
+
+The JSON Schema enforces the key-presence rule, the upper bound of
+positions, the `"special"`-requires-`specialLabel` rule, the
+requiredness of `gainReduction`, and the prohibition on
+`originalTrack`. The ratio grid rules, the one-decimal rule, the
+distinctness of variants, and the `swappedSetup` coupling are normative
+prose only.
+
+> **v2.11 change:** `testSet.json` gained a new OPTIONAL root-level
+> field, `compressorControls`, and each track object gained a new
+> OPTIONAL field, `compressorSettings`. `trackOption` gained the value
+> `"compressorSettings"`. This is a non-breaking, additive change —
+> `formatVersion` stays `2`. Files written by a v2.0–v2.10
+> implementation (which never write these fields) remain fully valid
+> under v2.11; implementations MUST treat an absent `compressorSettings`
+> as "not specified". A file that uses these fields does not validate
+> against the v2.10 JSON Schema, whose root, track object, and
+> `trackOption` enum are closed, so implementations built against v2.10
+> may report them as unknown.
 
 ## Assets
 
@@ -1600,11 +1814,20 @@ each test object's `title` (new in v2.1), each test object's
 object, new in v2.5), `trackOption` (each test object, new in v2.7),
 `originalTrack` (each test object, new in v2.9) and its
 `integratedLufs` sub-field, `notes` sub-field (new in v2.10), and
-`stereoTechnique` sub-field (new in v2.11), and,
+`stereoTechnique` sub-field (new in v2.11), `compressorControls`
+(testSet.json root, new in v2.11) and each of its `attack`, `release`,
+and `ratio` sub-keys and `ratio.specialLabel`, and,
 on each track object, `manufacturer`, `model`,
 `manufacturerOther`, `modelOther`, `notes`, `integratedLufs`, and
 `itemIndex`, `distanceMm`, `highPass`, `polarPattern` (new in v2.7),
-and `stereoTechnique` (new in v2.11).
+and `stereoTechnique` and `compressorSettings` (new in v2.11).
+
+`compressorSettings` needs the same care as `highPass`. Inside it,
+`"unspecified"` and `"notApplicable"` are meaningful values, not empty
+ones, and MUST be written as such. An omitted `attack`, `release`, or
+`ratio` key means only "this control is not variable in the test set",
+and is governed by `compressorControls`, not by this convention. See
+[compressorControls and compressorSettings](#compressorcontrols-and-compressorsettings).
 
 `highPass` needs particular care. `{ "enabled": false }` is a
 meaningful value ("explicitly off"), not an empty object, and MUST be

@@ -28,6 +28,16 @@ Unpacked examples (JSON documents only, without audio files):
   too. Test 2 ranks four recordings made with `"ortf"`, `"x-y"`,
   `"blumlein"`, and `"jecklin"`. Its audio files are not included, so it cannot be
   played.
+- [`compressor-settings/`](compressor-settings/): a test set comparing
+  compressor settings on the same dry vocal, using `compressorControls`
+  and `compressorSettings` with `trackOption: "compressorSettings"`
+  (new in v2.11). Attack has 3 and release 7 positions (both
+  `"slow-to-fast"`); ratio runs from 4:1 to 20:1 in steps of 4, plus
+  the special value "All-In". A Ranking test holds three settings of
+  the same 1176LN (Fast/Slow/4:1/1–3 dB, Fast/5/4:1/3–6 dB, and
+  Fast/`"unspecified"`/All-In/12+ dB) and an LA-2A, whose attack,
+  release, and ratio are `"notApplicable"`. Its audio files are not
+  included, so it cannot be played.
 
 Example files will be added here to demonstrate the format in
 practice — one or more `.batest` archives covering the different test

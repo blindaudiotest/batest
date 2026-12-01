@@ -60,6 +60,7 @@
       "type": "boolean",
       "description": "OPTIONAL. When true, all A/B/X test procedures within this test set (testTypeConfig.abx, and the A/B/X phase of testTypeConfig.abx-then-ab) are evaluated together as a single pooled result rather than separately per test object. Omitted entirely when false (the default and the only behavior definable before this field existed: separate per-test evaluation), per the Schema Hygiene Convention. New in v2.3."
     },
+    "compressorControls": { "$ref": "#/$defs/compressorControls" },
     "resources": {
       "type": "array",
       "description": "External references not embedded in the container. Omitted entirely when empty.",
@@ -84,6 +85,138 @@
       "items": { "$ref": "#/$defs/testObject" }
     }
   },
+  "allOf": [
+    {
+      "$comment": "v2.11: tracks[].compressorSettings.attack (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.attack is present.",
+      "if": {
+        "required": ["compressorControls"],
+        "properties": { "compressorControls": { "required": ["attack"] } }
+      },
+      "then": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["attack"] } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["attack"] } } } } } }
+        } } } }
+      },
+      "else": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["attack"] } } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["attack"] } } } } } } }
+        } } } }
+      }
+    },
+    {
+      "$comment": "v2.11: tracks[].compressorSettings.release (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.release is present.",
+      "if": {
+        "required": ["compressorControls"],
+        "properties": { "compressorControls": { "required": ["release"] } }
+      },
+      "then": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["release"] } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["release"] } } } } } }
+        } } } }
+      },
+      "else": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["release"] } } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["release"] } } } } } } }
+        } } } }
+      }
+    },
+    {
+      "$comment": "v2.11: tracks[].compressorSettings.ratio (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.ratio is present.",
+      "if": {
+        "required": ["compressorControls"],
+        "properties": { "compressorControls": { "required": ["ratio"] } }
+      },
+      "then": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["ratio"] } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["ratio"] } } } } } }
+        } } } }
+      },
+      "else": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["ratio"] } } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["ratio"] } } } } } } }
+        } } } }
+      }
+    },
+    {
+      "$comment": "v2.11: the track value 'special' for compressorSettings.ratio is only allowed when compressorControls.ratio.specialLabel is set.",
+      "if": {
+        "required": ["compressorControls"],
+        "properties": { "compressorControls": {
+          "required": ["ratio"],
+          "properties": { "ratio": { "required": ["specialLabel"] } }
+        } }
+      },
+      "else": {
+        "properties": { "test": { "items": { "properties": {
+          "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "ratio": { "not": { "const": "special" } } } } } } },
+          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "ratio": { "not": { "const": "special" } } } } } } } } }
+        } } } }
+      }
+    },
+    {
+      "$comment": "v2.11: an attack position MUST NOT exceed compressorControls.attack.steps (steps 9 is already covered by the track-level maximum). 'maximum' only applies to numbers, so 'unspecified'/'notApplicable' are unaffected. Same pattern for the next seven entries.",
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 2 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 2 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 2 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 3 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 3 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 3 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 5 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 5 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 5 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 7 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 7 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 7 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 2 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 2 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 2 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 3 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 3 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 3 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 5 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 5 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 5 } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 7 } } } } } } },
+      "then": { "properties": { "test": { "items": { "properties": {
+        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 7 } } } } } },
+        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 7 } } } } } } } }
+      } } } } }
+    }
+  ],
   "$defs": {
     "testObject": {
       "type": "object",
@@ -170,8 +303,8 @@
         "swappedSetup": { "$ref": "#/$defs/swappedSetup" },
         "trackOption": {
           "type": "string",
-          "enum": ["distance", "highPass", "polarPattern"],
-          "description": "OPTIONAL. Names which track-level metadata category varies between this test's tracks: 'distance' -> tracks[].distanceMm, 'highPass' -> tracks[].highPass, 'polarPattern' -> tracks[].polarPattern. The values themselves live only on the tracks. When present, every track in tracks[] and swappedSetup.tracks[] MUST carry the mapped field (enforced below). Further per-slot rules (distinct values per itemIndex within a test, swappedSetup coupling) are normative prose only, see SPEC.md 'trackOption'. Omitted entirely when no track option applies. New in v2.7."
+          "enum": ["distance", "highPass", "polarPattern", "compressorSettings"],
+          "description": "OPTIONAL. Names which track-level metadata category varies between this test's tracks: 'distance' -> tracks[].distanceMm, 'highPass' -> tracks[].highPass, 'polarPattern' -> tracks[].polarPattern, 'compressorSettings' -> tracks[].compressorSettings (the whole object; two variants differ when at least one key differs). The values themselves live only on the tracks. When present, every track in tracks[] and swappedSetup.tracks[] MUST carry the mapped field (enforced below). Further per-slot rules (distinct values per itemIndex within a test, swappedSetup coupling) are normative prose only, see SPEC.md 'trackOption'. Omitted entirely when no track option applies. New in v2.7; 'compressorSettings' added in v2.11."
         },
         "testTypeConfig": { "$ref": "#/$defs/testTypeConfig" }
       },
@@ -244,6 +377,20 @@
               "tracks": { "items": { "required": ["polarPattern"] } },
               "swappedSetup": {
                 "properties": { "tracks": { "items": { "required": ["polarPattern"] } } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["trackOption"],
+            "properties": { "trackOption": { "const": "compressorSettings" } }
+          },
+          "then": {
+            "properties": {
+              "tracks": { "items": { "required": ["compressorSettings"] } },
+              "swappedSetup": {
+                "properties": { "tracks": { "items": { "required": ["compressorSettings"] } } }
               }
             }
           }
@@ -496,6 +643,7 @@
           "description": "OPTIONAL polar pattern used for this track. Omitted entirely when not specified. Track only, no override. New in v2.7; \"wide-cardioid\" added in v2.8."
         },
         "stereoTechnique": { "$ref": "#/$defs/stereoTechnique" },
+        "compressorSettings": { "$ref": "#/$defs/compressorSettings" },
         "originalFormat": {
           "type": "string",
           "$comment": "TODO: exact string tokens for aac/m4a/ogg-vorbis are not given as examples in the source spec. Confirmed values: 'wav', 'aiff', 'mp3', 'flac'."
@@ -523,7 +671,7 @@
     },
     "originalTrack": {
       "type": "object",
-      "description": "OPTIONAL, test-object level only (sibling of backingTrack). The unprocessed source signal of this test, intended for comparisons of signal processing: listeners can switch between it and the processed (compared) track, or blend between the two. Applies to every compared track of the test (tracks[] and swappedSetup.tracks[]). Independent of the compared tracks: its durationSeconds does not take part in trackLengthMode or in determining whether the compared tracks differ in length. Not a track object: no trackId, manufacturer, model, itemIndex, label, content, recording, or other recording fields. Several test objects MAY reference the same file in required/. Omitted entirely when unused (never null). See SPEC.md 'originalTrack'. New in v2.9; optional notes added in v2.10; optional stereoTechnique added in v2.11 (the only recording metadata field allowed here; distanceMm, highPass, polarPattern stay forbidden).",
+      "description": "OPTIONAL, test-object level only (sibling of backingTrack). The unprocessed source signal of this test, intended for comparisons of signal processing: listeners can switch between it and the processed (compared) track, or blend between the two. Applies to every compared track of the test (tracks[] and swappedSetup.tracks[]). Independent of the compared tracks: its durationSeconds does not take part in trackLengthMode or in determining whether the compared tracks differ in length. Not a track object: no trackId, manufacturer, model, itemIndex, label, content, recording, or other recording fields. Several test objects MAY reference the same file in required/. Omitted entirely when unused (never null). See SPEC.md 'originalTrack'. New in v2.9; optional notes added in v2.10; optional stereoTechnique added in v2.11 (the only recording metadata field allowed here; distanceMm, highPass, polarPattern stay forbidden). compressorSettings (v2.11) is forbidden here too: the original is the unprocessed signal.",
       "additionalProperties": false,
       "required": [
         "filename",
@@ -606,6 +754,73 @@
       "type": "string",
       "enum": ["x-y", "blumlein", "m-s", "ortf", "ebu", "din", "nos", "faulkner", "jecklin", "a-b", "decca-tree", "binaural"],
       "description": "OPTIONAL stereo microphone technique used to record this audio. Used on track objects (tracks[] and swappedSetup.tracks[]) and on originalTrack. Omitted entirely when not specified (absent = not specified). Defined only for two-channel (stereo) audio: writers MUST NOT write it for mono audio; readers SHOULD ignore it (not reject) for mono audio. Channel count is not checkable by this schema. Describes the miking technique only and has no effect on playback: it does not say whether 'm-s' audio is stored as M/S or decoded to L/R, nor how 'binaural' audio should be reproduced. 'decca-tree' describes a three-microphone recording mixed down to two channels. Not a trackOption value. No override. New in v2.11."
+    },
+    "compressorControls": {
+      "type": "object",
+      "description": "OPTIONAL, testSet.json root only. Test-set-wide configuration of the compressor/limiter controls that tracks[].compressorSettings refers to. A sub-key is present exactly when that control is variable in this test set; a non-variable control is omitted. Omitted entirely when no control is variable (never {}). Gain reduction has no configuration. Not tied to comparisonCategory. See SPEC.md 'compressorControls and compressorSettings'. New in v2.11.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "attack": { "$ref": "#/$defs/compressorStepControl" },
+        "release": { "$ref": "#/$defs/compressorStepControl" },
+        "ratio": { "$ref": "#/$defs/compressorRatioControl" }
+      }
+    },
+    "compressorStepControl": {
+      "type": "object",
+      "description": "A stepped control (attack or release) with 'steps' positions, the Slow and Fast end points included. Positions are numbered from 1 in the turning direction of the control; 'direction' says which end is which: 'slow-to-fast' -> position 1 = Slow, position steps = Fast; 'fast-to-slow' -> position 1 = Fast, position steps = Slow. New in v2.11.",
+      "additionalProperties": false,
+      "required": ["steps", "direction"],
+      "properties": {
+        "steps": { "type": "integer", "enum": [2, 3, 5, 7, 9] },
+        "direction": { "type": "string", "enum": ["slow-to-fast", "fast-to-slow"] }
+      }
+    },
+    "compressorRatioControl": {
+      "type": "object",
+      "description": "The ratio control as a grid from 'from' to 'to' in increments of 'step' (values x mean x:1), plus an optional named special value shown after the grid. New in v2.11.",
+      "$comment": "Prose-only rules (SPEC.md): from, to and step have at most one decimal place; to >= from; (to - from) MUST be an integer multiple of step; the grid has at most 20 values (special value not counted). 'multipleOf: 0.1' is deliberately NOT used: IEEE 754 division makes common values such as 0.3 or 4.3 fail it (4.3 / 0.1 = 42.99999999999999), so validators would reject valid files. Implementations check decimals and the grid on integer tenths instead (round(x * 10)).",
+      "additionalProperties": false,
+      "required": ["from", "to", "step"],
+      "properties": {
+        "from": { "type": "number", "minimum": 1 },
+        "to": { "type": "number", "minimum": 1 },
+        "step": { "type": "number", "minimum": 0.1 },
+        "specialLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "OPTIONAL display name of one special ratio value beyond the grid (e.g. 'All-In'). Always listed after the grid values. Tracks select it with the value 'special'. Omitted entirely when there is no special value."
+        }
+      }
+    },
+    "compressorPosition": {
+      "description": "Track value of a stepped compressor control: a position from 1 to the configured steps (the upper bound per test set is enforced at the testSet root), 'unspecified' (the control exists but its position is unknown) or 'notApplicable' (this device/track has no such control). New in v2.11.",
+      "oneOf": [
+        { "type": "integer", "minimum": 1, "maximum": 9 },
+        { "type": "string", "enum": ["unspecified", "notApplicable"] }
+      ]
+    },
+    "compressorSettings": {
+      "type": "object",
+      "description": "OPTIONAL compressor/limiter settings of this track (tracks[] and swappedSetup.tracks[] only; forbidden on originalTrack). Omitted entirely when no compressor settings were recorded for this track. attack/release/ratio MUST be present exactly when the matching sub-key of the root compressorControls is present (enforced at the testSet root); gainReduction is always required. Track only, outside recording, no override. Usable as trackOption 'compressorSettings'. See SPEC.md 'compressorControls and compressorSettings'. New in v2.11.",
+      "additionalProperties": false,
+      "required": ["gainReduction"],
+      "properties": {
+        "attack": { "$ref": "#/$defs/compressorPosition" },
+        "release": { "$ref": "#/$defs/compressorPosition" },
+        "ratio": {
+          "description": "A ratio x (meaning x:1) on the grid of compressorControls.ratio, 'special' (the special value named by compressorControls.ratio.specialLabel; only allowed when it is set, enforced at the testSet root), 'unspecified', or 'notApplicable'. Grid membership and the one-decimal rule are prose only.",
+          "oneOf": [
+            { "type": "number", "minimum": 1 },
+            { "type": "string", "enum": ["special", "unspecified", "notApplicable"] }
+          ]
+        },
+        "gainReduction": {
+          "type": "string",
+          "enum": ["1-3", "3-6", "6-9", "9-12", "12+", "unspecified", "notApplicable"],
+          "description": "Gain reduction range in dB. The ranges share their boundaries on purpose (coarse classification). No configuration at the root."
+        }
+      }
     },
     "highPass": {
       "description": "OPTIONAL high-pass filter applied in the recording chain of this track. Three states: key omitted (or legacy null) = not specified; {\"enabled\": false} = explicitly off; {\"enabled\": true, \"frequencyHz\": <int>} = on. {\"enabled\": false} is a meaningful value, not an empty object, and MUST NOT be omitted. Track only, no override. New in v2.7.",

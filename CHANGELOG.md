@@ -11,7 +11,7 @@ breaking changes to existing fields or structures increment the major
 version; additive, backward-compatible changes can go into a minor
 version.
 
-## [2.11] - Unreleased
+## [2.11] - 2026-12-01
 
 ### Added
 
@@ -48,8 +48,44 @@ version.
   - It is not a `trackOption` value.
 - Added the example `examples/stereo-technique/` (`manifest.json` and
   `testSet.json` only, no audio): an A/B test of two ORTF pairs with
-  `swappedSetup`, a Ranking test of three stereo recordings
+  `swappedSetup`, a Ranking test of four stereo recordings
   (`"ortf"`, `"x-y"`, `"blumlein"`, `"jecklin"`).
+- Added compressor/limiter settings, in both SPEC.md (new section
+  "compressorControls and compressorSettings") and
+  `schema/testSet.schema.json`:
+  - New OPTIONAL root field `compressorControls` in `testSet.json`. It
+    configures the controls once per test set. `attack` and `release`
+    each have `steps` (`2`, `3`, `5`, `7`, `9`, end points included)
+    and `direction` (`"slow-to-fast"` or `"fast-to-slow"`). `ratio` has
+    `from`, `to`, `step` (`x` means `x:1`) and an optional
+    `specialLabel`. A control that is not variable is omitted. The
+    whole field is omitted when no control is variable.
+  - New OPTIONAL track field `compressorSettings` (`tracks[]` and
+    `swappedSetup.tracks[]`, not on `originalTrack`). `attack` and
+    `release` are a position counted from `1` in the turning direction
+    of the control. `ratio` is a grid number or `"special"`.
+    `gainReduction` is one of `"1-3"`, `"3-6"`, `"6-9"`, `"9-12"`,
+    `"12+"`. Every key also accepts `"unspecified"` (control exists,
+    setting unknown) and `"notApplicable"` (the device has no such
+    control). `attack`, `release`, and `ratio` are present exactly
+    when the matching control is configured in `compressorControls`.
+    `gainReduction` is always required.
+  - `trackOption` gained the value `"compressorSettings"`. The whole
+    object is the variant: tracks of the same item in the same test
+    MUST differ in at least one key.
+  - The schema enforces key presence against `compressorControls`, the
+    upper bound of positions, `"special"` only with `specialLabel`, and
+    the prohibition on `originalTrack`. Prose only: ratio values on the
+    grid, at most one decimal place, `to` on the grid, at most 20 grid
+    values, and distinct variants. `multipleOf: 0.1` is deliberately
+    not used because of floating-point errors.
+  - The format does not tie the fields to a `comparisonCategory`. A
+    non-normative note names `"effects"` / `"compressors_limiters"`.
+- Added the example `examples/compressor-settings/` (`manifest.json`
+  and `testSet.json` only, no audio): a Ranking test with three
+  settings of one 1176LN (including a `"special"` ratio and an
+  `"unspecified"` release) and an LA-2A with `"notApplicable"`
+  controls, using `trackOption: "compressorSettings"`.
 - `examples/original-track/`: the dry recording is now an ORTF drum
   overhead pair. Both originals carry `stereoTechnique: "ortf"`, as do
   the compared tracks of the A/B test. The Rating test's tracks omit the
@@ -57,9 +93,10 @@ version.
   original.
 - This is a non-breaking, additive change. `formatVersion` remains `2`,
   and files written by any v2.0–v2.10 implementation remain fully valid
-  under v2.11. A file that uses `stereoTechnique` does not validate
-  against the v2.10 schema, whose track object and `originalTrack` do
-  not allow additional properties.
+  under v2.11. A file that uses `stereoTechnique`, `compressorControls`,
+  or `compressorSettings` does not validate against the v2.10 schema,
+  whose root, track object, and `originalTrack` do not allow additional
+  properties and whose `trackOption` enum is closed.
 
 ## [2.10] - 2026-10-09
 

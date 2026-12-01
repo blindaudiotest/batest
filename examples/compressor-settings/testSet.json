@@ -1,0 +1,118 @@
+{
+  "testSetId": "019ad9e2-4c00-7a51-9b3e-2f6d8c1a7e40",
+  "creatorUuid": null,
+  "title": "1176LN settings vs. LA-2A on a vocal",
+  "description": "Three settings of the same 1176LN and one LA-2A on the same dry lead vocal. The test varies the whole compressor settings bundle (trackOption: compressorSettings). The LA-2A has no attack, release or ratio control, so these are notApplicable for it.",
+  "comparisonCategory": "effects",
+  "comparisonSubcategory": "compressors_limiters",
+  "compressorControls": {
+    "attack": { "steps": 3, "direction": "slow-to-fast" },
+    "release": { "steps": 7, "direction": "slow-to-fast" },
+    "ratio": { "from": 4, "to": 20, "step": 4, "specialLabel": "All-In" }
+  },
+  "test": [
+    {
+      "testId": 0,
+      "testType": "ranking",
+      "title": "Compressor settings",
+      "soundSource": "vocals",
+      "trackOption": "compressorSettings",
+      "tracks": [
+        {
+          "trackId": 0,
+          "filename": "track1.flac",
+          "originalFilename": "Vocal_1176_fast_slow_4-1.wav",
+          "manufacturer": "Universal Audio",
+          "model": "1176LN",
+          "label": null,
+          "itemIndex": 0,
+          "compressorSettings": {
+            "attack": 3,
+            "release": 1,
+            "ratio": 4,
+            "gainReduction": "1-3"
+          },
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 30.0
+        },
+        {
+          "trackId": 1,
+          "filename": "track2.flac",
+          "originalFilename": "Vocal_1176_fast_5_4-1.wav",
+          "manufacturer": "Universal Audio",
+          "model": "1176LN",
+          "label": null,
+          "itemIndex": 0,
+          "compressorSettings": {
+            "attack": 3,
+            "release": 5,
+            "ratio": 4,
+            "gainReduction": "3-6"
+          },
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 30.0
+        },
+        {
+          "trackId": 2,
+          "filename": "track3.flac",
+          "originalFilename": "Vocal_1176_all-in.wav",
+          "manufacturer": "Universal Audio",
+          "model": "1176LN",
+          "label": null,
+          "itemIndex": 0,
+          "compressorSettings": {
+            "attack": 3,
+            "release": "unspecified",
+            "ratio": "special",
+            "gainReduction": "12+"
+          },
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 30.0
+        },
+        {
+          "trackId": 3,
+          "filename": "track4.flac",
+          "originalFilename": "Vocal_LA2A.wav",
+          "manufacturer": "Teletronix",
+          "model": "LA-2A",
+          "label": null,
+          "itemIndex": 1,
+          "compressorSettings": {
+            "attack": "notApplicable",
+            "release": "notApplicable",
+            "ratio": "notApplicable",
+            "gainReduction": "3-6"
+          },
+          "originalFormat": "wav",
+          "storedFormat": "flac",
+          "originalSampleRate": 48000,
+          "originalBitDepth": 24,
+          "durationSeconds": 30.0
+        }
+      ],
+      "backingTrack": null,
+      "originalTrack": {
+        "filename": "original1.flac",
+        "originalFilename": "Vocal_dry.wav",
+        "originalFormat": "wav",
+        "storedFormat": "flac",
+        "originalSampleRate": 48000,
+        "originalBitDepth": 24,
+        "durationSeconds": 30.0,
+        "mode": "switch"
+      },
+      "testTypeConfig": {
+        "ranking": { "testRounds": 1 }
+      }
+    }
+  ]
+}
