@@ -11,6 +11,21 @@ breaking changes to existing fields or structures increment the major
 version; additive, backward-compatible changes can go into a minor
 version.
 
+## [Unreleased]
+
+### Changed
+
+- Schema maintenance in `schema/testSet.schema.json`, no format
+  change: added explicit `type` keywords to the conditional
+  (`if`/`then`/`else`) subschemas of the `trackOption` rules and of the
+  v2.11 `compressorControls`/`compressorSettings` cross-checks, and
+  wrote the upper bound of attack/release positions as
+  `anyOf: [string, integer <= steps]`. This removes all strict-mode
+  warnings that `ajv-cli` printed when compiling the schema. Every
+  document that was valid or invalid under the v2.11 schema still is.
+  SPEC.md is unchanged, and no field, value, or rule was added,
+  removed, or changed.
+
 ## [2.11] - 2026-12-01
 
 ### Added

@@ -88,132 +88,103 @@
   "allOf": [
     {
       "$comment": "v2.11: tracks[].compressorSettings.attack (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.attack is present.",
-      "if": {
-        "required": ["compressorControls"],
-        "properties": { "compressorControls": { "required": ["attack"] } }
-      },
-      "then": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["attack"] } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["attack"] } } } } } }
-        } } } }
-      },
-      "else": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["attack"] } } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["attack"] } } } } } } }
-        } } } }
-      }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["attack"] } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["attack"] } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["attack"] } } } } } }
+      } } } } },
+      "else": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["attack"] } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["attack"] } } } } } } }
+      } } } } }
     },
     {
       "$comment": "v2.11: tracks[].compressorSettings.release (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.release is present.",
-      "if": {
-        "required": ["compressorControls"],
-        "properties": { "compressorControls": { "required": ["release"] } }
-      },
-      "then": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["release"] } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["release"] } } } } } }
-        } } } }
-      },
-      "else": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["release"] } } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["release"] } } } } } } }
-        } } } }
-      }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["release"] } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["release"] } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["release"] } } } } } }
+      } } } } },
+      "else": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["release"] } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["release"] } } } } } } }
+      } } } } }
     },
     {
       "$comment": "v2.11: tracks[].compressorSettings.ratio (also in swappedSetup.tracks[]) MUST be present exactly when compressorControls.ratio is present.",
-      "if": {
-        "required": ["compressorControls"],
-        "properties": { "compressorControls": { "required": ["ratio"] } }
-      },
-      "then": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "required": ["ratio"] } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "required": ["ratio"] } } } } } }
-        } } } }
-      },
-      "else": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["ratio"] } } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "not": { "required": ["ratio"] } } } } } } }
-        } } } }
-      }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["ratio"] } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["ratio"] } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "required": ["ratio"] } } } } } }
+      } } } } },
+      "else": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["ratio"] } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "not": { "type": "object", "required": ["ratio"] } } } } } } }
+      } } } } }
     },
     {
       "$comment": "v2.11: the track value 'special' for compressorSettings.ratio is only allowed when compressorControls.ratio.specialLabel is set.",
-      "if": {
-        "required": ["compressorControls"],
-        "properties": { "compressorControls": {
-          "required": ["ratio"],
-          "properties": { "ratio": { "required": ["specialLabel"] } }
-        } }
-      },
-      "else": {
-        "properties": { "test": { "items": { "properties": {
-          "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "ratio": { "not": { "const": "special" } } } } } } },
-          "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "ratio": { "not": { "const": "special" } } } } } } } } }
-        } } } }
-      }
-    },
-    {
-      "$comment": "v2.11: an attack position MUST NOT exceed compressorControls.attack.steps (steps 9 is already covered by the track-level maximum). 'maximum' only applies to numbers, so 'unspecified'/'notApplicable' are unaffected. Same pattern for the next seven entries.",
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 2 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 2 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 2 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["ratio"], "properties": { "ratio": { "type": "object", "required": ["specialLabel"] } } } } },
+      "else": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "ratio": { "not": { "const": "special" } } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "ratio": { "not": { "const": "special" } } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 3 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 3 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 3 } } } } } } } }
+      "$comment": "v2.11: a attack position MUST NOT exceed compressorControls.attack.steps (steps 9 is already covered by the track-level maximum). The bound is written as anyOf [string, integer <= steps] so that 'unspecified'/'notApplicable' stay unaffected. Same pattern for the next seven entries.",
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["attack"], "properties": { "attack": { "type": "object", "properties": { "steps": { "const": 2 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 2 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 2 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 5 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 5 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 5 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["attack"], "properties": { "attack": { "type": "object", "properties": { "steps": { "const": 3 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 3 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 3 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["attack"], "properties": { "attack": { "properties": { "steps": { "const": 7 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 7 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "attack": { "maximum": 7 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["attack"], "properties": { "attack": { "type": "object", "properties": { "steps": { "const": 5 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 5 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 5 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 2 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 2 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 2 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["attack"], "properties": { "attack": { "type": "object", "properties": { "steps": { "const": 7 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 7 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "attack": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 7 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 3 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 3 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 3 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["release"], "properties": { "release": { "type": "object", "properties": { "steps": { "const": 2 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 2 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 2 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 5 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 5 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 5 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["release"], "properties": { "release": { "type": "object", "properties": { "steps": { "const": 3 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 3 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 3 }] } } } } } } } }
       } } } } }
     },
     {
-      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "required": ["release"], "properties": { "release": { "properties": { "steps": { "const": 7 } } } } } } },
-      "then": { "properties": { "test": { "items": { "properties": {
-        "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 7 } } } } } },
-        "swappedSetup": { "properties": { "tracks": { "items": { "properties": { "compressorSettings": { "properties": { "release": { "maximum": 7 } } } } } } } }
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["release"], "properties": { "release": { "type": "object", "properties": { "steps": { "const": 5 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 5 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 5 }] } } } } } } } }
+      } } } } }
+    },
+    {
+      "if": { "required": ["compressorControls"], "properties": { "compressorControls": { "type": "object", "required": ["release"], "properties": { "release": { "type": "object", "properties": { "steps": { "const": 7 } } } } } } },
+      "then": { "properties": { "test": { "type": "array", "items": { "type": "object", "properties": {
+        "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 7 }] } } } } } },
+        "swappedSetup": { "type": "object", "properties": { "tracks": { "type": "array", "items": { "type": "object", "properties": { "compressorSettings": { "type": "object", "properties": { "release": { "anyOf": [{ "type": "string" }, { "type": "integer", "maximum": 7 }] } } } } } } } }
       } } } } }
     }
   ],
@@ -346,9 +317,10 @@
           },
           "then": {
             "properties": {
-              "tracks": { "items": { "required": ["distanceMm"] } },
+              "tracks": { "type": "array", "items": { "type": "object", "required": ["distanceMm"] } },
               "swappedSetup": {
-                "properties": { "tracks": { "items": { "required": ["distanceMm"] } } }
+                "type": "object",
+                "properties": { "tracks": { "type": "array", "items": { "type": "object", "required": ["distanceMm"] } } }
               }
             }
           }
@@ -360,9 +332,10 @@
           },
           "then": {
             "properties": {
-              "tracks": { "items": { "required": ["highPass"] } },
+              "tracks": { "type": "array", "items": { "type": "object", "required": ["highPass"] } },
               "swappedSetup": {
-                "properties": { "tracks": { "items": { "required": ["highPass"] } } }
+                "type": "object",
+                "properties": { "tracks": { "type": "array", "items": { "type": "object", "required": ["highPass"] } } }
               }
             }
           }
@@ -374,9 +347,10 @@
           },
           "then": {
             "properties": {
-              "tracks": { "items": { "required": ["polarPattern"] } },
+              "tracks": { "type": "array", "items": { "type": "object", "required": ["polarPattern"] } },
               "swappedSetup": {
-                "properties": { "tracks": { "items": { "required": ["polarPattern"] } } }
+                "type": "object",
+                "properties": { "tracks": { "type": "array", "items": { "type": "object", "required": ["polarPattern"] } } }
               }
             }
           }
@@ -388,9 +362,10 @@
           },
           "then": {
             "properties": {
-              "tracks": { "items": { "required": ["compressorSettings"] } },
+              "tracks": { "type": "array", "items": { "type": "object", "required": ["compressorSettings"] } },
               "swappedSetup": {
-                "properties": { "tracks": { "items": { "required": ["compressorSettings"] } } }
+                "type": "object",
+                "properties": { "tracks": { "type": "array", "items": { "type": "object", "required": ["compressorSettings"] } } }
               }
             }
           }
